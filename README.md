@@ -1,6 +1,6 @@
 # Vessel Tree Identification
 
-**Authors:** Simone Bonfrate, Christian Vitucci  
+**Authors:** Simone Bonfrate
 **Institution:** Faculty of Computer Science (FIC), University of Coruna (UDC)
 
 ## Overview
