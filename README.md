@@ -13,34 +13,43 @@ This project implements a computer vision system for retinal image matching base
 .
 ├── LICENSE
 ├── README.md
-├── main.py                 # Main entry point of the application
+├── main.py                     # Main entry point of the application
 ├── docs/
-│   ├── report.md           # Detailed project report
-│   └── images/             # Images for documentation
+│   ├── report.md               # Detailed project report
+│   └── images/                 # Images for documentation
 ├── images/
-│   ├── ref_images/         # Reference retinal images
-│   └── test_images/        # Test retinal images
+│   ├── ref_images/             # Reference retinal images
+│   └── test_images/            # Test retinal images
 └── libs/
     ├── __init__.py
-    ├── part_1.py           # Preprocessing and Optic Disc Detection
-    ├── part_2.py           # Vessel Tree Extraction
-    ├── part_3.py           # Feature Matching (AKAZE)
+    ├── preprocessing.py        # Image preprocessing (CLAHE, Gaussian Blur)
+    ├── detection_step.py       # Automatic Optic Disc Detection
+    ├── extraction_step.py      # Vessel Tree Extraction
+    ├── similarity_step.py      # Feature Matching (AKAZE) & Scoring
+    └── experiments_manager.py  # Experiment logging and artifact saving
 ```
 
 ## Methodology
 
 The pipeline consists of three main stages:
 
-1.  **Preprocessing & Optic Disc Detection (`libs/part_1.py`)**
-    *   **Preprocessing:** Images are enhanced using Contrast Limited Adaptive Histogram Equalization (CLAHE) to improve local contrast and Gaussian Blur to reduce noise.
-    *   **Detection:** The optic disc is located using Template Matching (`cv2.matchTemplate`). Different matching methods (CCORR, SQDIFF, CCOEFF) are used depending on the image characteristics.
+1.  **Preprocessing (`libs/preprocessing.py`)**
+    *   Images are enhanced using Contrast Limited Adaptive Histogram Equalization (CLAHE) to improve local contrast and Gaussian Blur to reduce noise.
 
-2.  **Vessel Tree Extraction (`libs/part_2.py`)**
-    *   The region of interest (ROI) around the optic disc is isolated.
+2.  **Automatic Optic Disc Detection (`libs/detection_step.py`)**
+    *   The system employs a **Brute-force approach** to automatically locate the optic disc.
+    *   It iterates through various combinations of:
+        *   Template Matching methods (`cv2.TM_CCORR`, `cv2.TM_SQDIFF`, `cv2.TM_CCOEFF`)
+        *   Template sizes
+        *   Template intensities
+    *   The best candidate is selected based on an intensity score, ensuring the brightest region (characteristic of the optic disc) is accurately identified.
+
+3.  **Vessel Tree Extraction (`libs/extraction_step.py`)**
+    *   The region of interest (ROI) around the detected optic disc is isolated.
     *   Inverse thresholding is applied to separate the darker vessel structures.
     *   Morphological erosion removes noise and artifacts, resulting in a clean vessel tree mask.
 
-3.  **Vessel Tree Matching (`libs/part_3.py`)**
+4.  **Vessel Tree Matching (`libs/similarity_step.py`)**
     *   **Feature Extraction:** The Accelerated KAZE (AKAZE) algorithm detects keypoints and generates binary descriptors.
     *   **Matching:** Descriptors are matched using Brute-Force matching with Hamming distance.
     *   **Verification:** RANSAC-based homography filters "good matches" (inliers).
@@ -56,7 +65,7 @@ The pipeline consists of three main stages:
 
 2.  Install the required dependencies:
     ```bash
-    pip install opencv-python numpy matplotlib
+    pip install opencv-python numpy matplotlib pandas
     ```
 
 ## Usage
@@ -71,20 +80,20 @@ The script will:
 1.  Load test and reference images from the `images/` directory.
 2.  Process each image to extract the vessel tree.
 3.  Compare every test image against every reference image.
-4.  Output a 6x6 similarity matrix to the console, where each cell represents the similarity score between a test image and a reference image.
+4.  Output a similarity matrix to the console and save results in the `experiments/` folder.
 
 ## Results
 
-The system achieves high accuracy in identifying matching vessel trees. In experimental validation, matching pairs typically yield a high similarity score (> 0.85), while non-matching pairs result in a score of 0.
+The system achieves high accuracy in identifying matching vessel trees. Below is the similarity matrix generated from the latest automatic analysis:
 
-Example Output Matrix:
 ```
-[[0.96 0.   0.   0.   0.   0.  ]
- [0.   0.90 0.   0.   0.   0.  ]
- [0.   0.   1.   0.   0.   0.  ]
- [0.   0.   0.   1.   0.   0.  ]
- [0.   0.   0.   0.   0.60 0.  ]
- [0.   0.   0.   0.   0.   0.91]]
+\          R074.pgm  R118.pgm  R142.pgm  R158.pgm  R191.pgm  R217.pgm
+R075.pgm   1.0       0.0       0.0       0.000000  0.000     0.0
+R119.pgm   0.0       1.0       0.0       0.000000  0.000     0.0
+R143.pgm   0.0       0.0       1.0       0.000000  0.000     0.0
+R159.pgm   0.0       0.0       0.0       0.916667  0.000     0.0
+R192.pgm   0.0       0.0       0.0       0.000000  0.875     0.0
+R218.pgm   0.0       0.0       0.0       0.000000  0.000     0.0
 ```
 
 ## References

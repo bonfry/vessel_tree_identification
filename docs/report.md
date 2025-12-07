@@ -5,6 +5,12 @@ s.bonfrate@udc.es
 
 Christian Vitucci, Faculty of computer science (FIC), University of Coruna (UDC), Coruna, Spain, christian.vitucci@udc.es
 
+## NOTE
+
+This report refers to the first release of this project (for further details, you can explore 1.0.0 branch)
+
+## ABSTRACT
+
 This project presents an advanced Python-based system that utilizes computer vision techniques for accurate retinal image matching. By leveraging the unique and immutable structure of retinal vessel trees, the system addresses challenges in biometric identification, such as variations in image orientation, lighting conditions, and noise. The pipeline consists of three main tasks: optic disc detection using template matching, vessel tree extraction through morphological processing and inverse thresholding, and vessel tree matching via feature-based methods. The methodology employs Contrast Limited Adaptive Histogram Equalization (CLAHE) to enhance local contrast without amplifying noise, while keypoint detection and descriptor generation are performed using the Accelerated KAZE (AKAZE) algorithm. Matching is refined through a brute-force approach with Hamming distance and RANSAC-based homography, producing a similarity score ranging from 0 to 1 to quantify vessel tree correspondence. Experimental validation on a controlled dataset demonstrated the approach's effectiveness, achieving over  $90\%$  accuracy in most cases and successfully differentiating unmatched trees.
 
 Tags:<br>
