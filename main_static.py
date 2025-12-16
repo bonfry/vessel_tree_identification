@@ -4,10 +4,10 @@ import libs.preprocessing as prep
 from libs import experiments_manager as exp
 from libs.similarity_step import test_vessel, compute_detections
 from libs.detection_step import detect_optic_disk
-from libs.extraction_step import extract_vessel_tree
+from libs.extraction_step import extract_vessel_tree, extract_optic_disk
 
 def load_img(path:str, cv2_flags: int) -> cv2.typing.MatLike:
-    im = load_img(path, cv2_flags)
+    im = cv2.imread(path, cv2_flags)
 
     if im is None:
         raise Exception("img not found")
@@ -69,19 +69,33 @@ imref6_without_darkest_regions = prep.remove_intensity_out_from_range(imref6, 0,
 imr6_center, imr6_radius,_ = detect_optic_disk(
     imref6_without_darkest_regions, cv2.TM_CCOEFF)
 
-im1_vt = extract_vessel_tree(im1, im1_center, im1_radius)
-im2_vt = extract_vessel_tree(im2, im2_center, im2_radius)
-im3_vt = extract_vessel_tree(im3, im3_center, im3_radius)
-im4_vt = extract_vessel_tree(im4, im4_center, im4_radius)
-im5_vt = extract_vessel_tree(im5, im5_center, im5_radius)
-im6_vt = extract_vessel_tree(im6, im6_center, im6_radius)
+im1_opt_disk = extract_optic_disk(im1, im1_center, im1_radius)
+im2_opt_disk = extract_optic_disk(im2, im2_center, im2_radius)
+im3_opt_disk = extract_optic_disk(im3, im3_center, im3_radius)
+im4_opt_disk = extract_optic_disk(im4, im4_center, im4_radius)
+im5_opt_disk = extract_optic_disk(im5, im5_center, im5_radius)
+im6_opt_disk = extract_optic_disk(im6, im6_center, im6_radius)
 
-imr1_vt = extract_vessel_tree(imref1, imr1_center, imr1_radius)
-imr2_vt = extract_vessel_tree(imref2, imr2_center, imr2_radius)
-imr3_vt = extract_vessel_tree(imref3, imr3_center, imr3_radius)
-imr4_vt = extract_vessel_tree(imref4, imr4_center, imr4_radius)
-imr5_vt = extract_vessel_tree(imref5, imr5_center, imr5_radius)
-imr6_vt = extract_vessel_tree(imref6, imr6_center, imr6_radius)
+imr1_opt_disk = extract_optic_disk(imref1, imr1_center, imr1_radius)
+imr2_opt_disk = extract_optic_disk(imref2, imr2_center, imr2_radius)
+imr3_opt_disk = extract_optic_disk(imref3, imr3_center, imr3_radius)
+imr4_opt_disk = extract_optic_disk(imref4, imr4_center, imr4_radius)
+imr5_opt_disk = extract_optic_disk(imref5, imr5_center, imr5_radius)
+imr6_opt_disk = extract_optic_disk(imref6, imr6_center, imr6_radius)
+
+im1_vt = extract_vessel_tree(im1_opt_disk)
+im2_vt = extract_vessel_tree(im2_opt_disk)
+im3_vt = extract_vessel_tree(im3_opt_disk)
+im4_vt = extract_vessel_tree(im4_opt_disk)
+im5_vt = extract_vessel_tree(im5_opt_disk)
+im6_vt = extract_vessel_tree(im6_opt_disk)
+
+imr1_vt = extract_vessel_tree(imr1_opt_disk)
+imr2_vt = extract_vessel_tree(imr2_opt_disk)
+imr3_vt = extract_vessel_tree(imr3_opt_disk)
+imr4_vt = extract_vessel_tree(imr4_opt_disk)
+imr5_vt = extract_vessel_tree(imr5_opt_disk)
+imr6_vt = extract_vessel_tree(imr6_opt_disk)
 
 test_vessels = [im1_vt, im2_vt, im3_vt, im4_vt, im5_vt, im6_vt]
 test_detections = [compute_detections(i) for i in test_vessels]

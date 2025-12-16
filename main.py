@@ -3,7 +3,7 @@ import os
 import pandas as pd
 import libs.preprocessing as prep
 from libs import experiments_manager as exp
-from libs.extraction_step import extract_vessel_tree
+from libs.extraction_step import extract_vessel_tree, extract_optic_disk
 from libs.detection_step import bruteforce_detect_optic_disk
 from libs.similarity_step import test_vessel, compute_detections
 
@@ -48,11 +48,11 @@ for i, img_data in image_dict.items():
         template_intensity=[180, 190, 200])
 
     im_gray_color = cv2.cvtColor(img_data['image'], cv2.COLOR_GRAY2RGB)
-    cv2.circle(im_gray_color, im_center, im_radius, (255, 0, 0)) # type: ignore
+    cv2.circle(im_gray_color, im_center, im_radius, (255, 0, 0))
+    cv2.circle(im_gray_color, im_center, im_radius, (255, 0, 0))
     exp.save_image_to_experiment(im_gray_color, i.split('.')[0])
-
-    im_vt = extract_vessel_tree(img_data['image'], im_center, im_radius)
-    image_dict[i]['vessel_tree'] = im_vt
+    im_opt_disk = extract_optic_disk(img_data['image'], im_center, im_radius)
+    image_dict[i]['vessel_tree'] =  extract_vessel_tree(im_opt_disk)
 
 ref_keys = sorted([k for k, data in image_dict.items() if data['type'] == 'reference'])
 test_keys = sorted([k for k, data in image_dict.items() if data['type'] == 'test'])
