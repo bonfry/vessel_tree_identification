@@ -1,52 +1,81 @@
 '''
-This module contains functions for extracting features from retinal images, 
-specifically the vessel tree structure from the optic disk region.
+Functions for extracting structures from retinal images, with a focus on the
+optic disk region and its vessel tree.
 '''
 import cv2
 import numpy as np
 import cv2.typing as cvt
 
-def extract_vessel_tree(im: cvt.MatLike, 
-                        center: cvt.Point, 
-                        radius: int,
-                        clahe_clip_limit=3.0,
-                        clahe_grid_size=(8, 8),
-                        threshold_value=180,
-                        erosion_kernel_size=2) -> cvt.MatLike:
-    '''
-    Extracts the vessel tree structure from the optic disk region of interest (ROI).
-    
-    The process involves:
-    1. Masking the optic disk region.
-    2. Applying CLAHE for contrast enhancement.
-    3. Thresholding to isolate dark structures (vessels).
-    4. Morphological erosion to refine the structure.
 
-    :param im: Gray-scale input image
-    :param center: Center coordinates of the optic disk
-    :param radius: Radius of the optic disk
-    :param clahe_clip_limit: Clip limit for CLAHE contrast enhancement
-    :param clahe_grid_size: Grid size for CLAHE
-    :param threshold_value: Threshold value for binary segmentation (0-255)
-    :param erosion_kernel_size: Size of the kernel for morphological erosion
-    :return: Processed image containing the extracted vessel tree
+def extract_optic_disk(im: cvt.MatLike,
+                       center: cvt.Point,
+                       radius: int,) -> cvt.MatLike:
+    '''
+    Build a circular mask from the provided center and radius, apply it to the
+    grayscale image, and crop to the optic disk area.
+
+    :param im: Grayscale input image
+    :param center: Center of the optic disk (x, y)
+    :param radius: Radius of the optic disk in pixels
+    :return: Cropped optic disk extracted via the generated mask
     '''
 
     mask = np.zeros_like(im)
     cv2.circle(mask, center, radius, (255, 255, 255), -1)
 
-    disk = cv2.bitwise_and(mask, im)
+    return extract_from_mask(im, mask)
 
-    min_x, max_x = center[0] - radius, center[0] + radius
-    min_y, max_y = center[1] - radius, center[1] + radius
 
-    disk = disk[min_y:max_y+1, min_x:max_x+1]
-    clahe = cv2.createCLAHE(clahe_clip_limit, clahe_grid_size)
-    disk = clahe.apply(disk)
+def extract_from_mask(im: cvt.MatLike, mask: cvt.MatLike) -> cvt.MatLike:
+    '''
+    Apply a binary mask to the image and crop the result to the minimal bounding
+    box enclosing the mask contours.
+
+    :param im: Grayscale input image
+    :param mask: Binary mask (0 background, 255 foreground) matching ``im`` shape
+    :return: Masked image cropped to the mask bounding box
+    '''
+    
+    im_masked = np.bitwise_and(im, mask)
+
+    contours, _ = cv2.findContours(
+        mask,
+        cv2.RETR_EXTERNAL,
+        cv2.CHAIN_APPROX_SIMPLE)
+    contours = contours[0]
+
+    top_left = contours.min(0).reshape(-1)
+    bottom_right = contours.max(0).reshape(-1)
+
+    im_crop = im_masked[
+        int(top_left[1]):int(bottom_right[1]),
+        int(top_left[0]):int(bottom_right[0])]
+
+    return im_crop
+
+
+def extract_vessel_tree(im: cvt.MatLike,
+                        threshold_value=180,
+                        erosion_kernel_size=2) -> cvt.MatLike:
+    '''
+    Segment vessel-like dark structures from a grayscale optic disk ROI using a
+    binary inverse threshold followed by morphological erosion.
+
+    Steps:
+    1. Inverse binary threshold to highlight dark vessels.
+    2. Erode to thin/clean small artifacts.
+    3. Bitwise-AND the mask with the original ROI to keep vessel intensities.
+
+    :param im: Grayscale optic disk ROI (single channel)
+    :param threshold_value: Threshold for binary segmentation (0-255)
+    :param erosion_kernel_size: Square kernel size for erosion in pixels
+    :return: Image with vessel structures preserved, background suppressed
+    '''
 
     _, thresh = cv2.threshold(
-        disk, threshold_value, 255, cv2.THRESH_BINARY_INV)
-    thresh = cv2.morphologyEx(thresh, cv2.MORPH_ERODE, np.ones((erosion_kernel_size, erosion_kernel_size)))
-    vessel = cv2.bitwise_and(thresh, disk)
-    
+        im, threshold_value, 255, cv2.THRESH_BINARY_INV)
+    thresh = cv2.morphologyEx(thresh, cv2.MORPH_ERODE, np.ones(
+        (erosion_kernel_size, erosion_kernel_size)))
+    vessel = cv2.bitwise_and(thresh, im)
+
     return vessel

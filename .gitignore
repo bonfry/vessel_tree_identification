@@ -163,3 +163,5 @@ cython_debug/
 
 experiments/
 .vscode/
+data/
+full_implementation_model.ipynb
